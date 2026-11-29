@@ -1,8 +1,12 @@
 # 🖼️ Python Image → ASCII
 
+**Turn your images into coloured text art.** 🎨🐍
+
 A Duke of Edinburgh Bronze Skills project that converts user-selected images into coloured 2D ASCII art.
 
-## Current features
+🚧 **Work in progress.** The current Python version is an early working prototype.
+
+## ✨ Features
 
 - Choose a JPG, PNG, BMP, GIF or WebP through a file picker.
 - Set the output width from 40 to 240 characters.
@@ -15,7 +19,15 @@ A Duke of Edinburgh Bronze Skills project that converts user-selected images int
 
 The current version uses Pillow for image processing and Tkinter for its interface. Earlier experiments used OpenCV.
 
-## Run
+## 📦 Development prerelease
+
+Working snapshots are published as **prereleases** while the project is being developed.
+
+[View prereleases and download the working code](https://github.com/Python-Swift15/Image-ASCII/releases)
+
+The first preview includes `PY3imageascii.py`, `requirements.txt` and a ZIP containing the source and instructions. Run it with Python and Pillow using the steps below. A standalone executable is a planned milestone.
+
+## ⚙️ Run
 
 Requires Python 3.9+ with Tkinter and Pillow, plus a desktop session.
 
@@ -28,7 +40,7 @@ Run the program from a terminal so you can see its output. Select an image, adju
 
 On Windows, use `py` in place of `python3` if needed. Tkinter is included with many Python installations. Linux systems may require the `python3-tk` system package.
 
-## Output
+## 💾 Output
 
 Each conversion writes these files in the current working directory, replacing the previous results.
 
@@ -39,7 +51,7 @@ Each conversion writes these files in the current working directory, replacing t
 
 The ANSI file is intended for a compatible terminal. A regular text editor may display its escape sequences.
 
-## Progress
+## 📝 Progress
 
 | Session | Work completed |
 | --- | --- |
@@ -47,7 +59,7 @@ The ANSI file is intended for a compatible terminal. A regular text editor may d
 | Following session | Used OpenCV to explore greyscale pixels and brightness-to-character mapping. Tested different character ramps and researched text encodings, including Unicode and Chinese characters. Built a separate encoding showroom and chose ASCII for the converter. |
 | 29 November 2026 | Built the working converter with RGB terminal colours, text styling toggles, output width controls and file selection. Tested a coloured image and generated terminal output. |
 
-## Next steps
+## 🌟 Next steps
 
 - Package a Windows executable so users can run it without installing Python separately.
 - Add a save dialog for choosing the output destination.
@@ -55,6 +67,15 @@ The ANSI file is intended for a compatible terminal. A regular text editor may d
 - Add a before-and-after comparison slider.
 - Test with at least three different images and record improvements.
 
-## License
+## 🔗 Related experiments
+
+| Project | What I explored |
+| --- | --- |
+| [Encoding-Formats](https://github.com/Python-Swift15/Encoding-Formats) | Unicode, ASCII, Chinese characters and how text encodings represent characters as bytes. We chose ASCII for this converter after these experiments. |
+| [OpenCV-Photos](https://github.com/Python-Swift15/OpenCV-Photos) | Pixels, BGR colour channels, greyscale conversion, edge detection and image processing. These experiments helped build the image-processing foundations. |
+
+The current converter uses Pillow and Tkinter. The related projects document the experiments that informed it.
+
+## 📜 License
 
 Open source - Feel free to take inspiration!

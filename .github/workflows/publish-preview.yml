@@ -1,0 +1,78 @@
+name: Publish development preview
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-preview.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-image-ascii-preview
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Package the committed Python preview
+        run: |
+          gh api "repos/$GH_REPO/zipball/$GITHUB_SHA" > source.zip
+          python3 - <<'PY'
+          from pathlib import Path
+          import zipfile
+
+          output = Path("release-assets")
+          output.mkdir()
+          with zipfile.ZipFile("source.zip") as source:
+              root = source.namelist()[0].split("/")[0]
+              names = ["PY3imageascii.py", "requirements.txt", "README.md"]
+              for name in names:
+                  (output / name).write_bytes(source.read(root + "/" + name))
+          with zipfile.ZipFile(output / "Image-ASCII-v0.1.0-alpha.1.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
+              for name in names:
+                  bundle.write(output / name, arcname="Image-ASCII/" + name)
+          PY
+      - name: Publish the working prototype as a prerelease
+        run: |
+          cat > release-notes.md <<'NOTES'
+          ## 🚧 Image-ASCII development preview
+
+          This is an early working Python prototype for my DofE Bronze coding project.
+
+          ### ✨ Included
+          - Image selection and adjustable output width.
+          - Greyscale brightness mapping to ASCII characters.
+          - TrueColor RGB terminal output.
+          - Bold, italic, underline and strikethrough toggles.
+          - Automatic plain-text and ANSI file exports.
+
+          ### 📦 Downloads
+          Download the ZIP for the code, dependency list and instructions, or download PY3imageascii.py and requirements.txt individually. Python, Tkinter and Pillow are required.
+
+          ### 🌟 Planned next
+          Standalone executable, save-location choice, conversion preview and a before-and-after slider.
+
+          ### 🔗 Related experiments
+          - [Encoding-Formats](https://github.com/Python-Swift15/Encoding-Formats)
+          - [OpenCV-Photos](https://github.com/Python-Swift15/OpenCV-Photos)
+          NOTES
+
+          if gh release view v0.1.0-alpha.1 --json id > /dev/null 2>&1; then
+            echo "The preview release already exists."
+          else
+            gh release create v0.1.0-alpha.1 \
+              --target "$GITHUB_SHA" \
+              --title "v0.1.0-alpha.1 · Working Python preview" \
+              --prerelease \
+              --notes-file release-notes.md \
+              release-assets/PY3imageascii.py \
+              release-assets/requirements.txt \
+              release-assets/Image-ASCII-v0.1.0-alpha.1.zip
+          fi
