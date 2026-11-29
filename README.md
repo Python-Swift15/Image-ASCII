@@ -21,7 +21,7 @@ Requires Python 3.9+ with Tkinter and Pillow, plus a desktop session.
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 "2D-Image to ASCII Converter.py"
+python3 "PY3imageascii.py"
 ```
 
 Run the program from a terminal so you can see its output. Select an image, adjust the controls and click **Convert & Print**. Colour and text styles depend on terminal support.
