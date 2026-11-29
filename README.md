@@ -1,41 +1,60 @@
 # 🖼️ Python Image → ASCII
 
-A Duke of Edinburgh Bronze Skills project to build a Python program that turns user-selected images into 2D ASCII art.
+A Duke of Edinburgh Bronze Skills project that converts user-selected images into coloured 2D ASCII art.
 
-`🐍 Python` · `🖼️ 2D ASCII art` · `🏅 DofE Bronze`
+## Current features
 
-## 🎯 Goal
+- Choose a JPG, PNG, BMP, GIF or WebP through a file picker.
+- Set the output width from 40 to 240 characters.
+- Map greyscale brightness values from 0–255 to a ramp of 20 ASCII characters.
+- Preserve image colours with TrueColor RGB terminal output.
+- Toggle bold, italic, underline and strikethrough.
+- Invert the brightness mapping or apply text styles by brightness.
+- See the selected filename and image dimensions.
+- Automatically save plain text and ANSI output after conversion.
 
-By the end of my DofE Skills activity, I aim to build a Python program that lets someone choose a JPG or PNG image and see a recognisable 2D version made from text characters. I'll test it with at least three different images and use this README to record what I learn, what I change, and how I solve problems.
+The current version uses Pillow for image processing and Tkinter for its interface. Earlier experiments used OpenCV.
 
-## ⚙️ How it could work
+## Run
 
-1. Open the image the user chooses.
-2. Resize it and convert it to grayscale.
-3. Match each pixel's brightness to a character, such as `@` for darker areas and `.` for lighter areas.
-4. Display the characters in rows of text to recreate the image.
+Requires Python 3.9+ with Tkinter and Pillow, plus a desktop session.
 
-## 📝 Progress log
+```bash
+python3 -m pip install -r requirements.txt
+python3 "2D-Image to ASCII Converter.py"
+```
 
-| Date | Progress | Next step |
-| --- | --- | --- |
-| 15 November 2026 | Chose the project and settled on 2D ASCII art. The project is in the planning stage. | Try opening a sample image in Python and reading its width and height. |
+Run the program from a terminal so you can see its output. Select an image, adjust the controls and click **Convert & Print**. Colour and text styles depend on terminal support.
 
-## 🗺️ Planned milestones
+On Windows, use `py` in place of `python3` if needed. Tkinter is included with many Python installations. Linux systems may require the `python3-tk` system package.
 
-- [x] Choose the project and define its scope.
-- [ ] Open a JPG or PNG and read its dimensions.
-- [ ] Resize an image and convert it to grayscale.
-- [ ] Map brightness values to ASCII characters and display the first result.
-- [ ] Let the user choose an image and show a clear message if it can't be opened.
-- [ ] Test three images and record what improved.
-- [ ] Add the finished program, instructions, and an example.
+## Output
 
-## 💻 Final code
+Each conversion writes these files in the current working directory, replacing the previous results.
 
-Planned file `ascii_converter.py`. I'll add the program and run instructions here as I build and test it.
+| File | Contents |
+| --- | --- |
+| `ascii_plain.txt` | Plain ASCII art |
+| `ascii_color.ans` | ASCII art with ANSI colour and styling sequences |
+
+The ANSI file is intended for a compatible terminal. A regular text editor may display its escape sequences.
+
+## Progress
+
+| Session | Work completed |
+| --- | --- |
+| 15 November 2026 | Chose the project and defined the goal of creating 2D ASCII art. |
+| Following session | Used OpenCV to explore greyscale pixels and brightness-to-character mapping. Tested different character ramps and researched text encodings, including Unicode and Chinese characters. Built a separate encoding showroom and chose ASCII for the converter. |
+| 29 November 2026 | Built the working converter with RGB terminal colours, text styling toggles, output width controls and file selection. Tested a coloured image and generated terminal output. |
+
+## Next steps
+
+- Package a Windows executable so users can run it without installing Python separately.
+- Add a save dialog for choosing the output destination.
+- Add a conversion preview before printing.
+- Add a before-and-after comparison slider.
+- Test with at least three different images and record improvements.
 
 ## License
 
 Open source - Feel free to take inspiration!
-
