@@ -58,10 +58,42 @@ The ANSI file is intended for a compatible terminal. A regular text editor may d
 | 15 November 2026 | Chose the project and defined the goal of creating 2D ASCII art. |
 | Following session | Used OpenCV to explore greyscale pixels and brightness-to-character mapping. Tested different character ramps and researched text encodings, including Unicode and Chinese characters. Built a separate encoding showroom and chose ASCII for the converter. |
 | 29 November 2026 | Built the working converter with RGB terminal colours, text styling toggles, output width controls and file selection. Tested a coloured image and generated terminal output. |
+| 6 December 2026 | Researched executable packaging with PyInstaller, separate Windows/macOS/Linux builds, a save-location dialog and a before-and-after slider preview. Planned the tools and implementation approach. |
+
+## 🔬 Research — 6 December 2026
+
+**Research and planning session.** The following approaches are planned for the next implementation stage.
+
+### 📦 Packaging and operating-system compatibility
+
+I checked whether one Windows `.exe` would work across Windows, macOS and Linux. I learnt that PyInstaller bundles the Python interpreter, program and dependencies into a distribution for the system on which it is built. I plan to prepare separate builds for each operating system.
+
+| Target system | Planned package | Build environment |
+| --- | --- | --- |
+| Windows | `.exe` executable | Windows with Python, Pillow, Tkinter and PyInstaller |
+| macOS | Mac executable or `.app` bundle | macOS with Python, Pillow, Tkinter and PyInstaller |
+| Linux | Linux executable | Linux with Python, Pillow, Tkinter and PyInstaller |
+
+Each build will need testing on its target system. Processor architecture and operating-system versions also need to be considered.
+
+### 💾 Choosing where to save
+
+I plan to use Tkinter's `filedialog.asksaveasfilename()` to let the user choose an output filename and folder. Python's file-writing functions will save the existing plain-text or ANSI output to the selected path. Cancelling the dialog should return to the app without writing a file.
+
+### 🖼️ Before-and-after slider preview
+
+I plan to use Pillow's image and text-drawing tools to render the ASCII result as an image. The original and rendered result will use matching display dimensions and alignment. Pillow's `ImageTk` will provide images for a Tkinter `Canvas`, with a `Scale` slider controlling the comparison boundary. A callback will update the visible portions as the slider moves.
+
+### 📚 Documentation consulted
+
+- [PyInstaller packaging and platform-specific builds](https://pyinstaller.org/en/stable/operating-mode.html)
+- [Tkinter file dialogs](https://docs.python.org/3/library/dialog.html)
+- [Pillow ImageDraw for rendering text](https://pillow.readthedocs.io/en/stable/reference/ImageDraw.html)
+- [Pillow ImageTk for Tkinter image display](https://pillow.readthedocs.io/en/stable/reference/ImageTk.html)
 
 ## 🌟 Next steps
 
-- Package a Windows executable so users can run it without installing Python separately.
+- Use PyInstaller to package and test separate Windows, macOS and Linux builds.
 - Add a save dialog for choosing the output destination.
 - Add a conversion preview before printing.
 - Add a before-and-after comparison slider.
