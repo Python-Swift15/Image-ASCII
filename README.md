@@ -8,14 +8,16 @@ A Duke of Edinburgh Bronze Skills project that converts user-selected images int
 
 ## ✨ Features
 
-- Choose a JPG, PNG, BMP, GIF or WebP through a file picker.
-- Set the output width from 40 to 240 characters.
-- Map greyscale brightness values from 0–255 to a ramp of 20 ASCII characters.
-- Preserve image colours with TrueColor RGB terminal output.
-- Toggle bold, italic, underline and strikethrough.
-- Invert the brightness mapping or apply text styles by brightness.
-- See the selected filename and image dimensions.
-- Automatically save plain text and ANSI output after conversion.
+- 📂 Choose images with the native file picker, with JPG, PNG, BMP, GIF, WebP and TIFF support.
+- 🎛️ Adjust detail from 40 to 240 characters across.
+- 🔤 Map greyscale brightness values from 0–255 to a ramp of 20 ASCII characters.
+- 🎨 Preserve image colours in previews, exports and TrueColor RGB terminal output.
+- ✍️ Toggle bold, italic, underline and strikethrough, or apply styles by brightness.
+- 🌗 Choose a light or dark background and invert the brightness mapping.
+- ↔️ Compare the original and ASCII result with a draggable divider or slider before exporting.
+- 💾 Choose a filename and folder when exporting PNG, JPEG, plain text or ANSI files.
+- 🗂️ Automatically keep completed previews in a searchable conversion library across restarts.
+- 🧵 Generate previews and write files in the background while the interface remains responsive.
 
 The current version uses Pillow for image processing and Tkinter for its interface. Earlier experiments used OpenCV.
 
@@ -23,33 +25,49 @@ The current version uses Pillow for image processing and Tkinter for its interfa
 
 Working snapshots are published as **prereleases** while the project is being developed.
 
-[View prereleases and download the working code](https://github.com/Python-Swift15/Image-ASCII/releases)
+[View prereleases and download the working code](https://github.com/Python-Swift15/Image-ASCII/releases/tag/v0.2.0-alpha.1)
 
-The first preview includes `PY3imageascii.py`, `requirements.txt` and a ZIP containing the source and instructions. Run it with Python and Pillow using the steps below. A standalone executable is a planned milestone.
+The latest preview includes `PY3imageascii.py`, `requirements.txt` and a ZIP containing the source and instructions. Run it with Python and Pillow using the steps below. A standalone executable is a planned milestone.
 
 ## ⚙️ Run
 
-Requires Python 3.9+ with Tkinter and Pillow, plus a desktop session.
+Requires Python 3.9+, Tkinter and Pillow 9.2+, plus a desktop session.
 
 ```bash
 python3 -m pip install -r requirements.txt
 python3 "PY3imageascii.py"
 ```
 
-Run the program from a terminal so you can see its output. Select an image, adjust the controls and click **Convert & Print**. Colour and text styles depend on terminal support.
+Choose an image, adjust the controls and click **Generate preview**. Drag the comparison divider or move the slider to compare the original with the ASCII result. Choose an output format and click **Save as** to select a filename and folder.
+
+To use **Print to terminal**, launch the app from a terminal. Terminal colour and text styling depend on terminal support.
 
 On Windows, use `py` in place of `python3` if needed. Tkinter is included with many Python installations. Linux systems may require the `python3-tk` system package.
 
-## 💾 Output
+## 💾 Saving and your conversion library
 
-Each conversion writes these files in the current working directory, replacing the previous results.
+Every successful conversion is automatically saved to the app's local library. Search and reopen previous conversions with their original image, ASCII artwork and settings, even if the source image has moved or been deleted.
 
-| File | Contents |
+Use **Save as** to export a separate copy to a folder of your choice.
+
+| Format | Contents |
 | --- | --- |
-| `ascii_plain.txt` | Plain ASCII art |
-| `ascii_color.ans` | ASCII art with ANSI colour and styling sequences |
+| PNG | Lossless image of the ASCII artwork |
+| JPEG | Image of the ASCII artwork |
+| Plain text (`.txt`) | ASCII characters saved as UTF-8 text |
+| ANSI (`.ans`) | Text with RGB colour and styling escape sequences for compatible terminals |
 
-The ANSI file is intended for a compatible terminal. A regular text editor may display its escape sequences.
+Image exports contain the full ASCII artwork. The comparison divider is part of the preview. If conversion settings change, generate a fresh preview before exporting.
+
+### 🗂️ Where the app library lives
+
+| System | Default location |
+| --- | --- |
+| macOS | `~/Library/Application Support/ImageASCIIStudio/conversions` |
+| Windows | `%LOCALAPPDATA%\ImageASCIIStudio\conversions` |
+| Linux | `~/.local/share/ImageASCIIStudio/conversions`, or the configured `XDG_DATA_HOME` |
+
+Each local snapshot stores the original image, rendered artwork, text output and settings.
 
 ## 📝 Progress
 
@@ -59,10 +77,11 @@ The ANSI file is intended for a compatible terminal. A regular text editor may d
 | Following session | Used OpenCV to explore greyscale pixels and brightness-to-character mapping. Tested different character ramps and researched text encodings, including Unicode and Chinese characters. Built a separate encoding showroom and chose ASCII for the converter. |
 | 29 November 2026 | Built the working converter with RGB terminal colours, text styling toggles, output width controls and file selection. Tested a coloured image and generated terminal output. |
 | 6 December 2026 | Researched executable packaging with PyInstaller, separate Windows/macOS/Linux builds, a save-location dialog and a before-and-after slider preview. Planned the tools and implementation approach. |
+| 13 December 2026 | Added the before-and-after slider preview, save-location selection, PNG/JPEG/TXT/ANSI exports, a redesigned Tkinter interface and a persistent searchable conversion library. Validated conversion, export and library behaviour on Linux. |
 
 ## 🔬 Research — 6 December 2026
 
-**Research and planning session.** The following approaches are planned for the next implementation stage.
+**Research and planning session.** These notes record the plan from 6 December. The preview and saving features were implemented on 13 December. Executable packaging remains a future milestone.
 
 ### 📦 Packaging and operating-system compatibility
 
@@ -94,9 +113,7 @@ I plan to use Pillow's image and text-drawing tools to render the ASCII result a
 ## 🌟 Next steps
 
 - Use PyInstaller to package and test separate Windows, macOS and Linux builds.
-- Add a save dialog for choosing the output destination.
-- Add a conversion preview before printing.
-- Add a before-and-after comparison slider.
+- Test the desktop interface and exports on macOS and Windows.
 - Test with at least three different images and record improvements.
 
 ## 🔗 Related experiments
@@ -107,6 +124,10 @@ I plan to use Pillow's image and text-drawing tools to render the ASCII result a
 | [OpenCV-Photos](https://github.com/Python-Swift15/OpenCV-Photos) | Pixels, BGR colour channels, greyscale conversion, edge detection and image processing. These experiments helped build the image-processing foundations. |
 
 The current converter uses Pillow and Tkinter. The related projects document the experiments that informed it.
+
+## ✅ Validation — 13 December 2026
+
+Checked conversion and text styles, all four export formats, cancelling the save dialog, preview slider endpoints and dragging, library search and persistence after restart. Also checked reopening a conversion after deleting its source image, concurrent library writes and recovery from failed saves. Desktop checks used Linux; macOS and Windows desktop testing is still planned.
 
 ## 📜 License
 

@@ -35,7 +35,7 @@ jobs:
               names = ["PY3imageascii.py", "requirements.txt", "README.md"]
               for name in names:
                   (output / name).write_bytes(source.read(root + "/" + name))
-          with zipfile.ZipFile(output / "Image-ASCII-v0.1.0-alpha.1.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
+          with zipfile.ZipFile(output / "Image-ASCII-v0.2.0-alpha.1.zip", "w", zipfile.ZIP_DEFLATED) as bundle:
               for name in names:
                   bundle.write(output / name, arcname="Image-ASCII/" + name)
           PY
@@ -47,32 +47,36 @@ jobs:
           This is an early working Python prototype for my DofE Bronze coding project.
 
           ### ✨ Included
-          - Image selection and adjustable output width.
-          - Greyscale brightness mapping to ASCII characters.
-          - TrueColor RGB terminal output.
-          - Bold, italic, underline and strikethrough toggles.
-          - Automatic plain-text and ANSI file exports.
+          - Redesigned Tkinter interface with native image selection and keyboard shortcuts.
+          - Before-and-after preview with a draggable divider and slider.
+          - PNG, JPEG, TXT and ANSI exports with filename and save-location selection.
+          - Searchable local conversion library that persists across restarts.
+          - RGB colours, light/dark backgrounds, adjustable detail and text styles.
+          - Background conversion and saving, with error handling.
 
           ### 📦 Downloads
-          Download the ZIP for the code, dependency list and instructions, or download PY3imageascii.py and requirements.txt individually. Python, Tkinter and Pillow are required.
+          Download the ZIP for the code, dependency list and instructions, or download PY3imageascii.py and requirements.txt individually. Python 3.9+, Tkinter and Pillow 9.2+ are required.
 
           ### 🌟 Planned next
-          Standalone executable, save-location choice, conversion preview and a before-and-after slider.
+          Separate executable builds for Windows, macOS and Linux, plus desktop testing on macOS and Windows.
+
+          ### ✅ Validation
+          Conversion, exports, preview interaction and library persistence checked on Linux. This release contains Python source.
 
           ### 🔗 Related experiments
           - [Encoding-Formats](https://github.com/Python-Swift15/Encoding-Formats)
           - [OpenCV-Photos](https://github.com/Python-Swift15/OpenCV-Photos)
           NOTES
 
-          if gh release view v0.1.0-alpha.1 --json id > /dev/null 2>&1; then
+          if gh release view v0.2.0-alpha.1 --json id > /dev/null 2>&1; then
             echo "The preview release already exists."
           else
-            gh release create v0.1.0-alpha.1 \
+            gh release create v0.2.0-alpha.1 \
               --target "$GITHUB_SHA" \
-              --title "v0.1.0-alpha.1 · Working Python preview" \
+              --title "v0.2.0-alpha.1 · Preview, export and conversion library" \
               --prerelease \
               --notes-file release-notes.md \
               release-assets/PY3imageascii.py \
               release-assets/requirements.txt \
-              release-assets/Image-ASCII-v0.1.0-alpha.1.zip
+              release-assets/Image-ASCII-v0.2.0-alpha.1.zip
           fi
