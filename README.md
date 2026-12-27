@@ -16,6 +16,7 @@ A Duke of Edinburgh Bronze Skills project that converts user-selected images int
 - 🌗 Choose a light or dark background and invert the brightness mapping.
 - ↔️ Compare the original and ASCII result with a draggable divider or slider before exporting.
 - 💾 Choose a filename and folder when exporting PNG, JPEG, plain text or ANSI files.
+- 📐 Scale PNG and JPEG exports from 10% to 400%, with exact pixel dimensions and a locked aspect ratio.
 - 🗂️ Automatically keep completed previews in a searchable conversion library across restarts.
 - 🧵 Generate previews and write files in the background while the interface remains responsive.
 
@@ -25,13 +26,26 @@ The current version uses Pillow for image processing and Tkinter for its interfa
 
 Working snapshots are published as **prereleases** while the project is being developed.
 
-[View prereleases and download the working code](https://github.com/Python-Swift15/Image-ASCII/releases/tag/v0.2.0-alpha.1)
+[View prereleases and download the working code](https://github.com/Python-Swift15/Image-ASCII/releases/tag/v0.3.0-alpha.1)
 
-The latest preview includes `PY3imageascii.py`, `requirements.txt` and a ZIP containing the source and instructions. Run it with Python and Pillow using the steps below. A standalone executable is a planned milestone.
+Native app packages are built with PyInstaller on separate GitHub Actions runners. The release is published only after all target builds and automated smoke tests pass.
+
+| Computer | Download |
+| --- | --- |
+| Apple Silicon Mac (M-series) | `macos-arm64.dmg` |
+| Intel Mac | `macos-x86_64.dmg` |
+| Windows x64 | `windows-x86_64.exe` |
+| Linux x64 | `linux-x86_64.tar.gz` |
+
+For a Mac, open the disk image and drag **ImageASCIIStudio** to **Applications**. On Windows, open the executable. On Linux, extract the archive and run the executable in a desktop session. These packages include Python and the required modules.
+
+These are development packages. Mac apps are ad-hoc signed and are not Apple Developer ID signed or notarized. Windows builds are unsigned, so security prompts may appear. Keep system-wide security protections enabled. Linux packages target glibc-based systems compatible with Ubuntu 22.04 or newer; they are not universal Linux binaries.
+
+The release also includes the Python source, a source ZIP, build validation reports and SHA-256 checksums. To run the source yourself, follow the steps below.
 
 ## ⚙️ Run
 
-Requires Python 3.9+, Tkinter and Pillow 9.2+, plus a desktop session.
+The Python source requires Python 3.9+, Tkinter and Pillow 9.2–13.x, plus a desktop session. Packaged apps do not require a separate Python installation.
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -59,6 +73,10 @@ Use **Save as** to export a separate copy to a folder of your choice.
 
 Image exports contain the full ASCII artwork. The comparison divider is part of the preview. If conversion settings change, generate a fresh preview before exporting.
 
+Use **Image size** to enter a scale from **10% to 400%**. The pixel dimensions update beside the control. This resizes the rendered image while preserving its aspect ratio and character count; use **Detail** to change the number of characters. Image sizing does not affect TXT or ANSI output. The app limits exports to 40 megapixels and a maximum edge of 16,384 pixels to avoid excessive memory use.
+
+If the chosen filename exists, the native save dialog may ask whether to replace it. Choose a different filename to keep both versions. Automatic variant naming is planned for a future lesson.
+
 ### 🗂️ Where the app library lives
 
 | System | Default location |
@@ -78,10 +96,11 @@ Each local snapshot stores the original image, rendered artwork, text output and
 | 29 November 2026 | Built the working converter with RGB terminal colours, text styling toggles, output width controls and file selection. Tested a coloured image and generated terminal output. |
 | 6 December 2026 | Researched executable packaging with PyInstaller, separate Windows/macOS/Linux builds, a save-location dialog and a before-and-after slider preview. Planned the tools and implementation approach. |
 | 13 December 2026 | Added the before-and-after slider preview, save-location selection, PNG/JPEG/TXT/ANSI exports, a redesigned Tkinter interface and a persistent searchable conversion library. Validated conversion, export and library behaviour on Linux. |
+| 27 December 2026 | Polished the interface, added independent image export scaling with live dimensions, and set up native Mac, Windows and Linux packaging with automated tests. |
 
 ## 🔬 Research — 6 December 2026
 
-**Research and planning session.** These notes record the plan from 6 December. The preview and saving features were implemented on 13 December. Executable packaging remains a future milestone.
+**Research and planning session.** These notes record the plan from 6 December. The preview and saving features were implemented on 13 December. Native executable packaging was added on 27 December with separate builds for each operating system and Mac CPU architecture.
 
 ### 📦 Packaging and operating-system compatibility
 
@@ -112,9 +131,25 @@ I plan to use Pillow's image and text-drawing tools to render the ASCII result a
 
 ## 🌟 Next steps
 
-- Use PyInstaller to package and test separate Windows, macOS and Linux builds.
-- Test the desktop interface and exports on macOS and Windows.
-- Test with at least three different images and record improvements.
+- Test the downloaded apps on personal Mac, Windows and Linux computers.
+- Add drag-and-drop image loading in a future lesson.
+- Add more character styles and character ramps.
+- Suggest unique filenames automatically so multiple variants, including several TXT exports, can be saved side by side.
+- Explore signing and notarization for easier distribution.
+
+## 🛠️ Building the desktop apps
+
+PyInstaller builds on the target operating system; it does not turn one build into a universal cross-platform executable. The GitHub Actions workflow uses Python 3.12 and separate Linux, Windows, Apple Silicon Mac and Intel Mac runners.
+
+```bash
+python -m pip install -r requirements-build.txt
+python -m unittest discover -s tests -v
+python scripts/build.py --label YOUR-PLATFORM-AND-CPU
+```
+
+Use the matching label, such as `macos-arm64`, `macos-x86_64`, `windows-x86_64` or `linux-x86_64`. A desktop display is needed for the bundled app's smoke test; Linux CI uses Xvfb. macOS packaging also uses the system `hdiutil` tool to make and verify a DMG.
+
+The build script runs the packaged app's conversion, export, library and GUI checks before creating the download. Release assets and validation reports are created in `release-assets/` and `validation/`. CI publishes only when all four builds pass.
 
 ## 🔗 Related experiments
 
@@ -129,6 +164,11 @@ The current converter uses Pillow and Tkinter. The related projects document the
 
 Checked conversion and text styles, all four export formats, cancelling the save dialog, preview slider endpoints and dragging, library search and persistence after restart. Also checked reopening a conversion after deleting its source image, concurrent library writes and recovery from failed saves. Desktop checks used Linux; macOS and Windows desktop testing is still planned.
 
+## ✅ Validation — 27 December 2026
+
+Added regression tests for half-size and double-size PNG/JPEG exports, unchanged TXT/ANSI output, invalid scale values, export size limits and preserving an existing file after a failed write. Native builds run the bundled application's temporary-library round trip, all export formats, image sizing and Tk comparison-slider checks on each build runner. Automated build checks do not replace testing the downloaded apps on personal devices.
+
 ## 📜 License
 
 Open source - Feel free to take inspiration!
+

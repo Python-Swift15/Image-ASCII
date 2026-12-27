@@ -35,6 +35,22 @@ DEFAULT_SETTINGS = {
     "background": "Dark",
 }
 MAX_CELLS = 70000
+APP_VERSION = "0.3.0-alpha.1"
+MAX_EXPORT_PIXELS = 40_000_000
+
+
+def export_image_size(size, scale_percent=100):
+    """Scale raster output independently of the number of ASCII characters."""
+    try:
+        percent = float(scale_percent)
+    except (TypeError, ValueError):
+        raise ValueError("Enter an image scale between 10 and 400 percent.") from None
+    if not math.isfinite(percent) or not 10 <= percent <= 400:
+        raise ValueError("Enter an image scale between 10 and 400 percent.")
+    width, height = (max(1, round(value * percent / 100)) for value in size)
+    if width * height > MAX_EXPORT_PIXELS or max(width, height) > 16384:
+        raise ValueError("This export is too large. Choose a smaller image scale (maximum 40 megapixels).")
+    return width, height
 
 
 def build_ansi_prefix(use_bold, use_italic, use_underline, use_strike):
@@ -257,20 +273,25 @@ class ConversionLibrary:
         }
 
 
-def export_conversion(result, destination):
+def export_conversion(result, destination, scale_percent=100):
     """Replace the destination only after the complete export has been written."""
     path = Path(destination)
     extension = path.suffix.lower()
     if extension not in (".png", ".jpg", ".jpeg", ".txt", ".ans"):
         raise ValueError("Choose PNG, JPEG, TXT or ANSI as the file format.")
+    artwork = result["artwork"]
+    if extension in (".png", ".jpg", ".jpeg"):
+        size = export_image_size(artwork.size, scale_percent)
+        if size != artwork.size:
+            artwork = artwork.resize(size, Image.Resampling.LANCZOS)
     descriptor, temporary_name = tempfile.mkstemp(prefix=".ascii-export-", dir=path.parent)
     os.close(descriptor)
     temporary = Path(temporary_name)
     try:
         if extension == ".png":
-            result["artwork"].save(temporary, format="PNG")
+            artwork.save(temporary, format="PNG")
         elif extension in (".jpg", ".jpeg"):
-            result["artwork"].convert("RGB").save(temporary, format="JPEG", quality=95)
+            artwork.convert("RGB").save(temporary, format="JPEG", quality=95)
         else:
             text = result["plain"] if extension == ".txt" else result["ansi"]
             temporary.write_text(text, encoding="utf-8")
@@ -368,7 +389,7 @@ class AsciiConverterApp:
         self.root.title("Image ASCII Studio")
         self.root.geometry("1280x850")
         self.root.minsize(1000, 700)
-        self.root.configure(bg="#f4f7fb")
+        self.root.configure(bg="#f5f6f8")
         self.result = None
         self.source = None
         self.selected_file = None
@@ -402,16 +423,18 @@ class AsciiConverterApp:
         self.font_family = family
         for name in ("TkDefaultFont", "TkTextFont", "TkMenuFont"):
             tkfont.nametofont(name).configure(family=family, size=11)
-        style.configure("TFrame", background="#f4f7fb")
+        style.configure("TFrame", background="#f5f6f8")
         style.configure("Card.TFrame", background="white")
-        style.configure("TLabel", background="#f4f7fb", foreground="#1d2d44")
+        style.configure("TLabel", background="#f5f6f8", foreground="#1d2d44")
         style.configure("Muted.TLabel", foreground="#64748b")
         style.configure("Title.TLabel", font=(family, 23, "bold"))
-        style.configure("TButton", padding=(14, 10), background="#e5ecf5", foreground="#183049", borderwidth=0)
+        style.configure("TButton", padding=(16, 11), background="#e8ecf2", foreground="#183049", borderwidth=0, focusthickness=2, focuscolor="#94b8f5")
         style.map("TButton", background=[("active", "#d6e3f4")])
         style.configure("Primary.TButton", background="#2563eb", foreground="white", font=(family, 11, "bold"))
         style.map("Primary.TButton", background=[("disabled", "#bdcbea"), ("active", "#1d4ed8")])
-        style.configure("TCheckbutton", background="#f4f7fb", padding=(0, 5))
+        style.configure("TCheckbutton", background="#f5f6f8", padding=(0, 5))
+        style.configure("TEntry", padding=8, borderwidth=1, relief="flat")
+        style.configure("TSpinbox", padding=6, fieldbackground="white", borderwidth=1)
         style.configure("TCombobox", fieldbackground="white", foreground="#183049", padding=5)
         style.map("TCombobox", fieldbackground=[("readonly", "white")])
         style.configure("Horizontal.TScale", troughcolor="#dce5f0", background="#2563eb", borderwidth=0)
@@ -512,8 +535,21 @@ class AsciiConverterApp:
         self.format_box = ttk.Combobox(action_row, textvariable=self.export_format, state="disabled", width=15,
                                        values=("PNG image", "JPEG image", "Plain text", "ANSI terminal"))
         self.format_box.grid(row=0, column=2, padx=(8, 10))
+        self.format_box.bind("<<ComboboxSelected>>", lambda _event: self.update_export_size())
         self.save_button = ttk.Button(action_row, text="Save as…", command=self.save_output, state="disabled")
         self.save_button.grid(row=0, column=3)
+        export_row = ttk.Frame(main)
+        export_row.grid(sticky="ew", pady=(14, 0))
+        export_row.columnconfigure(3, weight=1)
+        ttk.Label(export_row, text="Image size", style="Muted.TLabel").grid(row=0, column=0, padx=(0, 10))
+        self.export_scale = tk.StringVar(value="100")
+        self.scale_box = ttk.Spinbox(export_row, from_=10, to=400, increment=25,
+                                     textvariable=self.export_scale, width=6, state="disabled")
+        self.scale_box.grid(row=0, column=1)
+        ttk.Label(export_row, text="%", style="Muted.TLabel").grid(row=0, column=2, padx=(5, 16))
+        self.size_label = ttk.Label(export_row, text="Generate a preview to choose an export size.", style="Muted.TLabel")
+        self.size_label.grid(row=0, column=3, sticky="w")
+        self.export_scale.trace_add("write", lambda *_args: self.update_export_size())
         bottom = ttk.Frame(main)
         bottom.grid(sticky="ew", pady=(12, 0))
         bottom.columnconfigure(0, weight=1)
@@ -540,6 +576,22 @@ class AsciiConverterApp:
         self.save_button.configure(state=state)
         self.print_button.configure(state=state)
         self.format_box.configure(state="readonly" if enabled else "disabled")
+        self.update_export_size()
+
+    def update_export_size(self):
+        image_format = self.export_format.get() in ("PNG image", "JPEG image")
+        enabled = self.result is not None and not self.busy and self.result_is_current()
+        self.scale_box.configure(state="normal" if enabled and image_format else "disabled")
+        if not image_format:
+            self.size_label.configure(text="Text exports keep the original character count.")
+        elif self.result is None:
+            self.size_label.configure(text="Generate a preview to choose an export size.")
+        else:
+            try:
+                width, height = export_image_size(self.result["artwork"].size, self.export_scale.get())
+                self.size_label.configure(text=f"{width:,} × {height:,} pixels · aspect ratio locked")
+            except ValueError as error:
+                self.size_label.configure(text=str(error))
 
     def pick_image(self):
         if self.busy:
@@ -717,6 +769,14 @@ class AsciiConverterApp:
             return
         formats = {"PNG image": ".png", "JPEG image": ".jpg", "Plain text": ".txt", "ANSI terminal": ".ans"}
         extension = formats[self.export_format.get()]
+        scale = 100
+        if extension in (".png", ".jpg"):
+            try:
+                scale = float(self.export_scale.get())
+                export_image_size(self.result["artwork"].size, scale)
+            except ValueError as error:
+                messagebox.showerror("Image size", str(error), parent=self.root)
+                return
         path = filedialog.asksaveasfilename(
             parent=self.root, title="Save your ASCII conversion", initialdir=self.last_directory,
             initialfile=self.source_name + "-ascii" + extension, defaultextension=extension,
@@ -729,13 +789,16 @@ class AsciiConverterApp:
         self.set_busy(True, "Saving your export…")
 
         def save():
-            export_conversion(result, path)
+            export_conversion(result, path, scale)
             return path
 
         self.start_worker("export", save)
 
     def print_output(self):
         if not self.busy and self.result_is_current():
+            if sys.stdout is None:
+                messagebox.showinfo("Terminal output", "This app was opened without a terminal. Save an ANSI file to use terminal colours.", parent=self.root)
+                return
             try:
                 print("\n" + self.result["ansi"] + "\n")
                 self.status_label.configure(text="Printed to the terminal used to launch this app.")
@@ -753,7 +816,81 @@ class AsciiConverterApp:
         self.root.destroy()
 
 
-if __name__ == "__main__":
+def self_test(report_path, gui=False):
+    """Exercise the installed bundle without touching the user's conversion library."""
+    report = {"version": APP_VERSION, "platform": sys.platform, "gui": gui, "passed": False}
+    root = None
+    try:
+        with tempfile.TemporaryDirectory(prefix="image-ascii-check-") as directory:
+            folder = Path(directory)
+            source = Image.new("RGB", (120, 80), (40, 130, 220))
+            ImageDraw.Draw(source).rectangle((25, 20, 85, 65), fill=(240, 90, 70))
+            settings = dict(DEFAULT_SETTINGS, new_width=40)
+            ansi, plain, small, gray = ascii_data(source, settings)
+            artwork = render_ascii(plain, small, gray, settings)
+            library = ConversionLibrary(folder / "library")
+            metadata = library.save(source, artwork, ansi, plain, "Bundle check", settings)
+            result = library.load(metadata["id"])
+            assert result["plain"] == plain and result["artwork"].size == artwork.size
+            for percent in (50, 100, 200):
+                for extension in ("png", "jpg"):
+                    destination = folder / f"output-{percent}.{extension}"
+                    export_conversion(result, destination, percent)
+                    with Image.open(destination) as image:
+                        assert image.size == export_image_size(artwork.size, percent)
+            for extension, text in (("txt", plain), ("ans", ansi)):
+                destination = folder / ("output." + extension)
+                export_conversion(result, destination, 200)
+                assert destination.read_text(encoding="utf-8") == text
+            if gui:
+                root = tk.Tk()
+                app = AsciiConverterApp(root, folder / "gui-library")
+                app.source = source
+                for key, value in settings.items():
+                    app.vars[key].set(value)
+                app.conversion_ready(result)
+                root.update()
+                for value in (0, 50, 100):
+                    app.move_slider(value)
+                    root.update()
+                    assert app.preview.fraction == value / 100
+                app.export_scale.set("200")
+                root.update()
+                assert "pixels" in app.size_label.cget("text")
+                app.export_format.set("Plain text")
+                app.update_export_size()
+                assert str(app.scale_box.cget("state")) == "disabled"
+                app.close()
+                root = None
+            report["passed"] = True
+            report["checks"] = ["conversion", "library round trip", "scaled PNG/JPEG", "TXT/ANSI"]
+            if gui:
+                report["checks"].append("Tk interface and comparison slider")
+    except Exception:
+        import traceback
+        report["error"] = traceback.format_exc()
+    finally:
+        if root is not None:
+            root.destroy()
+        Path(report_path).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return 0 if report["passed"] else 1
+
+
+def main():
+    import argparse
+    parser = argparse.ArgumentParser(description="Image ASCII Studio")
+    parser.add_argument("--version", action="version", version=APP_VERSION)
+    parser.add_argument("--self-test", metavar="REPORT", help="Check conversion and exports in a temporary folder")
+    parser.add_argument("--smoke-test", metavar="REPORT", help="Also check the Tk interface (requires a display)")
+    args = parser.parse_args()
+    if args.self_test or args.smoke_test:
+        return self_test(args.self_test or args.smoke_test, gui=bool(args.smoke_test))
     root = tk.Tk()
-    app = AsciiConverterApp(root)
+    AsciiConverterApp(root)
     root.mainloop()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
