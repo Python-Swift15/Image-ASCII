@@ -21,9 +21,12 @@ def run(*command):
 
 
 def verify(executable, report):
-    run(executable, "--smoke-test", report)
+    completed = subprocess.run([str(executable), "--smoke-test", str(report)], cwd=ROOT)
+    if not report.exists():
+        raise RuntimeError(f"The packaged app did not create its smoke-test report (exit {completed.returncode}).")
     data = json.loads(report.read_text(encoding="utf-8"))
-    if not data.get("passed"):
+    print(json.dumps(data, indent=2), flush=True)
+    if completed.returncode or not data.get("passed"):
         raise RuntimeError(data)
 
 

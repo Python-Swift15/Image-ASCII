@@ -831,6 +831,7 @@ def self_test(report_path, gui=False):
             library = ConversionLibrary(folder / "library")
             metadata = library.save(source, artwork, ansi, plain, "Bundle check", settings)
             result = library.load(metadata["id"])
+            result["warning"] = ""
             assert result["plain"] == plain and result["artwork"].size == artwork.size
             for percent in (50, 100, 200):
                 for extension in ("png", "jpg"):
